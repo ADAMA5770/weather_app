@@ -5,9 +5,10 @@ import '../models/weather_model.dart';
 
 class WeatherService {
   static const String _baseUrl = 'https://api.openweathermap.org/data/2.5';
-  // ⚠️ REMPLACE PAR TA CLÉ API OPENWEATHER ⚠️
+  // À passer au lancement : --dart-define=OPENWEATHER_API_KEY=votre_cle
   // Inscription gratuite sur https://openweathermap.org/api
-  static const String _apiKey = '624c0388cee760de6db04e35c0ea012c';
+  static const String _apiKey =
+      String.fromEnvironment('OPENWEATHER_API_KEY');
 
   final Dio _dio = Dio(BaseOptions(
     baseUrl: _baseUrl,
