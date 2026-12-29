@@ -1,30 +1,60 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:weather_app/main.dart';
+import 'package:weather_app/models/weather_model.dart';
+import 'package:weather_app/providers/theme_provider.dart';
+import 'package:weather_app/services/weather_service.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('WeatherModel.fromJson', () {
+    test('lit une réponse complète d\'OpenWeather', () {
+      final meteo = WeatherModel.fromJson({
+        'name': 'Dakar',
+        'sys': {'country': 'SN'},
+        'main': {'temp': 27.6, 'feels_like': 30, 'humidity': 78},
+        'wind': {'speed': 5},
+        'weather': [
+          {'description': 'ciel dégagé', 'icon': '01d'}
+        ],
+        'coord': {'lat': 14.69, 'lon': -17.44},
+      });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+      expect(meteo.cityName, 'Dakar');
+      expect(meteo.country, 'SN');
+      expect(meteo.tempFormatted, '28°C');
+      expect(meteo.feelsLikeFormatted, '30°C');
+      expect(meteo.humidity, 78);
+      expect(meteo.iconUrl, contains('01d'));
+      expect(meteo.lon, -17.44);
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    test('garde des valeurs par défaut si des champs manquent', () {
+      final meteo = WeatherModel.fromJson({'name': 'Dakar'});
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+      expect(meteo.country, '');
+      expect(meteo.temperature, 0);
+      expect(meteo.icon, '01d');
+    });
+  });
+
+  test('les cinq villes sont demandées, Dakar en premier', () {
+    expect(WeatherService.cities, hasLength(5));
+    expect(WeatherService.cities.first, 'Dakar');
+  });
+
+  test('sans clé API, le message explique quoi faire', () {
+    expect(
+      () => WeatherService().getWeatherForCity('Dakar'),
+      throwsA(predicate((e) => '$e'.contains('OPENWEATHER_API_KEY'))),
+    );
+  });
+
+  test('le bouton de thème passe du clair au sombre', () {
+    final theme = ThemeProvider();
+    var avertis = 0;
+    theme.addListener(() => avertis++);
+
+    expect(theme.isDark, isFalse);
+    theme.toggleTheme();
+    expect(theme.isDark, isTrue);
+    expect(avertis, 1);
   });
 }
