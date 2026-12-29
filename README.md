@@ -155,16 +155,18 @@ cd weather_app
 # Installer les dépendances
 flutter pub get
 
-# Lancer l'application
-flutter run -d windows   # Windows Desktop
-flutter run -d android   # Android
+# Lancer l'application avec sa propre clé OpenWeather
+flutter run --dart-define=OPENWEATHER_API_KEY=votre_cle
+
+# Lancer les tests
+flutter test
 ```
 
 ---
 
 ## 🌐 API Utilisée
 
-- **OpenWeather API** : [openweathermap.org](https://openweathermap.org/api)
+- **OpenWeather API** : [openweathermap.org](https://openweathermap.org/api) (clé gratuite, passée au lancement et jamais écrite dans le code)
 - **OpenStreetMap** via `flutter_map` (aucune clé API requise)
 
 ---
